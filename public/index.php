@@ -15,6 +15,7 @@ use App\Modules\Laporan\Controllers\LaporanController;
 use App\Modules\Users\Controllers\UserController;
 use App\Modules\Profile\Controllers\ProfileController;
 use App\Modules\Users\Controllers\BackupController;
+use App\Modules\Users\Controllers\AuditLogController;
 
 Session::start();
 
@@ -86,5 +87,9 @@ $router->post('/users/backup-sql', [BackupController::class, 'downloadSql']);
 // Routes Cetak Label & QR Code Barang
 $router->get('/barang/labels', [BarangController::class, 'labels']);
 $router->get('/barang/labels/print', [BarangController::class, 'printLabels']);
+
+// Routes Audit Log Sistem (Superadmin Only)
+$router->get('/audit-logs', [AuditLogController::class, 'index']);
+$router->post('/audit-logs/prune', [AuditLogController::class, 'prune']);
 
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

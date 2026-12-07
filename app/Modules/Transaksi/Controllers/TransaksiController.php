@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Transaksi\Controllers;
 
+use App\Core\ActivityLogger;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Session;
@@ -159,6 +160,8 @@ final class TransaksiController extends Controller
                 'user_id' => Auth::id(),
                 'tanggal_transaksi' => date('Y-m-d H:i:s'),
             ]);
+
+            ActivityLogger::record('TRANSAKSI', 'OPNAME', "Stock Opname {$result['kode_transaksi']} pada {$result['nama_barang']} ({$result['stok_sebelum']} -> {$result['stok_sesudah']}).");
 
             $tanda = $result['selisih'] > 0 ? '+' : '';
             Session::flash(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Users\Controllers;
 
+use App\Core\ActivityLogger;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Session;
@@ -59,6 +60,8 @@ final class UserController extends Controller
 
         $this->model->create($data);
 
+        ActivityLogger::record('USERS', 'CREATE', "Membuat akun pengguna baru '{$data['username']}' dengan role {$data['role']}.");
+
         Session::flash('success', "Akun pengguna '{$data['nama_lengkap']}' berhasil dibuat.");
         $this->redirect('/users');
     }
@@ -108,6 +111,8 @@ final class UserController extends Controller
 
         $this->model->update($targetId, $data);
 
+        ActivityLogger::record('USERS', 'UPDATE', "Memperbarui profil/role akun '{$data['username']}'.");
+
         Session::flash('success', "Data pengguna '{$data['nama_lengkap']}' berhasil diperbarui.");
         $this->redirect('/users');
     }
@@ -138,6 +143,9 @@ final class UserController extends Controller
         $this->model->toggleStatus($targetId, $newStatus);
 
         $statusLabel = $newStatus === 1 ? 'diaktifkan' : 'dinonaktifkan';
+
+        ActivityLogger::record('USERS', 'UPDATE', "Mengubah status akun '{$targetUser['username']}' menjadi {$statusLabel}.");
+
         Session::flash('success', "Akun '{$targetUser['username']}' berhasil {$statusLabel}.");
         $this->redirect('/users');
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Barang\Controllers;
 
+use App\Core\ActivityLogger;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Session;
@@ -75,6 +76,8 @@ final class BarangController extends Controller
         $data['created_by'] = Auth::id();
         $this->model->create($data);
 
+        ActivityLogger::record('BARANG', 'CREATE', "Menambahkan barang baru '{$data['kode_barang']} - {$data['nama_barang']}'.");
+
         Session::flash('success', 'Data barang berhasil ditambahkan.');
         $this->redirect('/barang');
     }
@@ -120,6 +123,8 @@ final class BarangController extends Controller
 
         $this->model->update($barangId, $data);
 
+        ActivityLogger::record('BARANG', 'UPDATE', "Memperbarui data barang '{$data['kode_barang']} - {$data['nama_barang']}'.");
+
         Session::flash('success', 'Data barang berhasil diperbarui.');
         $this->redirect('/barang');
     }
@@ -141,6 +146,8 @@ final class BarangController extends Controller
         }
 
         $this->model->delete($barangId);
+
+        ActivityLogger::record('BARANG', 'DELETE', "Menghapus barang ID #{$id}.");
 
         Session::flash('success', 'Data barang berhasil dihapus.');
         $this->redirect('/barang');
@@ -383,6 +390,8 @@ final class BarangController extends Controller
 
         try {
             $count = $this->model->bulkInsert($validRows);
+            ActivityLogger::record('BARANG', 'IMPORT', "Mengimpor {$count} data master barang via CSV.");
+
             Session::flash('success', "Berhasil mengimpor {$count} data barang baru ke sistem.");
             $this->redirect('/barang');
         } catch (\Throwable $e) {
