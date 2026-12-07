@@ -2,6 +2,7 @@
 node_modules/
 vendor/
 /public/assets/css/app.css
+.env
 
 # OS & Editor
 .DS_Store

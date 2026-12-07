@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
+use App\Core\Env;
+use App\Core\ErrorHandler;
 use App\Core\Router;
 use App\Core\Session;
 use App\Modules\Auth\Controllers\AuthController;
@@ -18,6 +20,30 @@ use App\Modules\Users\Controllers\BackupController;
 use App\Modules\Users\Controllers\AuditLogController;
 use App\Modules\Supplier\Controllers\SupplierController;
 use App\Modules\Dashboard\Controllers\SearchController;
+
+Env::load(dirname(__DIR__) . '/.env');
+
+$isProduction = Env::get('APP_ENV', 'local') === 'production';
+
+ini_set('display_errors', $isProduction ? '0' : '1');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
+
+set_exception_handler(static function (\Throwable $e) use ($isProduction): void {
+    error_log(sprintf(
+        '[%s] %s in %s:%d',
+        date('Y-m-d H:i:s'),
+        $e->getMessage(),
+        $e->getFile(),
+        $e->getLine()
+    ));
+
+    if ($isProduction) {
+        ErrorHandler::abort(500);
+    }
+
+    throw $e;
+});
 
 Session::start();
 

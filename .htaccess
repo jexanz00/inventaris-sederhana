@@ -1,0 +1,12 @@
+# inventaris-app/.htaccess (Aman untuk subfolder localhost maupun produksi)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Blokir file tersembunyi (.env, .git, dll)
+    RewriteRule "(^|/)\." - [F,L]
+
+    # Blokir akses langsung ke direktori sistem
+    RewriteRule ^(app|database|resources|vendor)/ - [F,L]
+</IfModule>
