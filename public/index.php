@@ -17,6 +17,7 @@ use App\Modules\Profile\Controllers\ProfileController;
 use App\Modules\Users\Controllers\BackupController;
 use App\Modules\Users\Controllers\AuditLogController;
 use App\Modules\Supplier\Controllers\SupplierController;
+use App\Modules\Dashboard\Controllers\SearchController;
 
 Session::start();
 
@@ -100,5 +101,8 @@ $router->post('/supplier/store', [SupplierController::class, 'store']);
 $router->get('/supplier/edit/{id}', [SupplierController::class, 'edit']);
 $router->post('/supplier/update/{id}', [SupplierController::class, 'update']);
 $router->post('/supplier/delete/{id}', [SupplierController::class, 'delete']);
+
+// Route Global Quick Search (JSON)
+$router->get('/search/quick', [SearchController::class, 'quick']);
 
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);
