@@ -54,10 +54,13 @@ final class TransaksiController extends Controller
             ? $_GET['tipe']
             : 'masuk';
 
+        $supplierModel = new \App\Modules\Supplier\Models\SupplierModel();
+
         $this->view('Transaksi/create', [
             'title' => 'Catat Transaksi Stok',
             'barangs' => $barangs,
             'defaultTipe' => $defaultTipe,
+            'suppliers' => $supplierModel->getActiveList(),
             'error' => Session::flash('error'),
         ]);
     }
@@ -72,25 +75,45 @@ final class TransaksiController extends Controller
         $tanggalInput = trim((string) ($_POST['tanggal_transaksi'] ?? ''));
         $keterangan = trim((string) ($_POST['keterangan'] ?? ''));
 
+        $supplierIdRaw = isset($_POST['supplier_id']) && $_POST['supplier_id'] !== ''
+            ? (int) $_POST['supplier_id']
+            : null;
+        $supplierId = ($tipe === 'masuk' && $supplierIdRaw !== null && $supplierIdRaw > 0)
+            ? $supplierIdRaw
+            : null;
+
         if ($barangId <= 0 || !in_array($tipe, ['masuk', 'keluar'], true) || $jumlah <= 0) {
             Session::flash('error', 'Barang, jenis transaksi, dan jumlah (minimal 1) wajib diisi dengan benar.');
-            $this->redirect('/transaksi/create');
+            $this->redirect('/transaksi/create?tipe=' . ($tipe === 'keluar' ? 'keluar' : 'masuk'));
+        }
+
+        if ($supplierId !== null) {
+            $supplierModel = new \App\Modules\Supplier\Models\SupplierModel();
+            if ($supplierModel->findById($supplierId) === null) {
+                Session::flash('error', 'Supplier yang dipilih tidak valid atau tidak ditemukan.');
+                $this->redirect('/transaksi/create?tipe=masuk');
+            }
         }
 
         $tanggalTransaksi = $tanggalInput !== ''
             ? date('Y-m-d H:i:s', strtotime($tanggalInput))
             : date('Y-m-d H:i:s');
 
+        $kodeTransaksi = $this->model->generateKodeTransaksi($tipe);
+
         try {
             $this->model->recordTransaction([
-                'kode_transaksi' => $this->model->generateKodeTransaksi($tipe),
+                'kode_transaksi' => $kodeTransaksi,
                 'barang_id' => $barangId,
                 'user_id' => Auth::id(),
+                'supplier_id' => $supplierId,
                 'tipe' => $tipe,
                 'jumlah' => $jumlah,
                 'keterangan' => $keterangan !== '' ? $keterangan : null,
                 'tanggal_transaksi' => $tanggalTransaksi,
             ]);
+
+            ActivityLogger::record('TRANSAKSI', 'CREATE', "Mencatat transaksi {$tipe} ({$kodeTransaksi}) sebanyak {$jumlah} unit.");
 
             Session::flash('success', 'Transaksi stok berhasil dicatat dan saldo barang telah diperbarui.');
             $this->redirect('/transaksi');
@@ -99,7 +122,7 @@ final class TransaksiController extends Controller
             $this->redirect('/transaksi/create?tipe=' . $tipe);
         } catch (Throwable $e) {
             Session::flash('error', 'Terjadi kesalahan sistem saat memproses transaksi stok.');
-            $this->redirect('/transaksi/create');
+            $this->redirect('/transaksi/create?tipe=' . $tipe);
         }
     }
 

@@ -41,6 +41,19 @@
             </select>
         </div>
 
+        <div id="supplierWrapper" class="<?= ($defaultTipe ?? 'masuk') === 'masuk' ? '' : 'hidden' ?>">
+            <label class="block text-sm font-medium text-slate-700 mb-1">Supplier / Pemasok (Opsional)</label>
+            <select name="supplier_id"
+                class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <option value="">-- Tanpa Supplier / Penerimaan Internal --</option>
+                <?php foreach ($suppliers as $sup): ?>
+                    <option value="<?= (int) $sup['id'] ?>">
+                        <?= \App\Core\View::escape($sup['kode_supplier'] . ' - ' . $sup['nama_supplier']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Jumlah *</label>
@@ -71,3 +84,34 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const supplierWrapper = document.getElementById('supplierWrapper');
+    const supplierSelect = supplierWrapper ? supplierWrapper.querySelector('select[name="supplier_id"]') : null;
+    const tipeInputs = document.querySelectorAll('input[name="tipe"], select[name="tipe"]');
+
+    function toggleSupplierField() {
+        if (!supplierWrapper) return;
+
+        let currentTipe = 'masuk';
+        tipeInputs.forEach((el) => {
+            if (el.type === 'radio') {
+                if (el.checked) currentTipe = el.value;
+            } else {
+                currentTipe = el.value;
+            }
+        });
+
+        const isMasuk = currentTipe === 'masuk';
+        supplierWrapper.classList.toggle('hidden', !isMasuk);
+
+        if (!isMasuk && supplierSelect) {
+            supplierSelect.value = '';
+        }
+    }
+
+    tipeInputs.forEach((el) => el.addEventListener('change', toggleSupplierField));
+    toggleSupplierField();
+});
+</script>
