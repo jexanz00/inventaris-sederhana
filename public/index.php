@@ -83,4 +83,8 @@ $router->post('/barang/import', [BarangController::class, 'processImport']);
 // Route Backup Database SQL (Superadmin Only)
 $router->post('/users/backup-sql', [BackupController::class, 'downloadSql']);
 
+// Routes Cetak Label & QR Code Barang
+$router->get('/barang/labels', [BarangController::class, 'labels']);
+$router->get('/barang/labels/print', [BarangController::class, 'printLabels']);
+
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

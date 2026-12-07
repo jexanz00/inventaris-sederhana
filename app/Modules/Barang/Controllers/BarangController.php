@@ -390,4 +390,45 @@ final class BarangController extends Controller
             $this->redirect('/barang/import');
         }
     }
+
+    public function labels(): void
+    {
+        $selectedBarangId = isset($_GET['barang_id']) && $_GET['barang_id'] !== '' ? (int) $_GET['barang_id'] : null;
+
+        $this->view('Barang/labels', [
+            'title' => 'Konfigurasi Cetak Label & QR Code',
+            'barangs' => $this->model->getForLabels(),
+            'kategoris' => $this->model->getAllKategori(),
+            'selectedBarangId' => $selectedBarangId,
+        ]);
+    }
+
+    public function printLabels(): void
+    {
+        $mode = trim((string) ($_GET['mode'] ?? 'single'));
+        $barangId = isset($_GET['barang_id']) && $_GET['barang_id'] !== '' ? (int) $_GET['barang_id'] : null;
+        $kategoriId = isset($_GET['kategori_id']) && $_GET['kategori_id'] !== '' ? (int) $_GET['kategori_id'] : null;
+        $copies = max(1, min(60, (int) ($_GET['copies'] ?? 1)));
+        $columns = in_array((int) ($_GET['cols'] ?? 3), [2, 3, 4], true) ? (int) $_GET['cols'] : 3;
+
+        $rawItems = match ($mode) {
+            'single' => $barangId ? $this->model->getForLabels($barangId, null) : [],
+            'category' => $this->model->getForLabels(null, $kategoriId),
+            default => $this->model->getForLabels(),
+        };
+
+        $labelQueue = [];
+        foreach ($rawItems as $item) {
+            $repeat = $mode === 'single' ? $copies : 1;
+            for ($i = 0; $i < $repeat; $i++) {
+                $labelQueue[] = $item;
+            }
+        }
+
+        $this->view('Barang/print_labels', [
+            'title' => 'Cetak Label Stiker Inventaris',
+            'labels' => $labelQueue,
+            'columns' => $columns,
+        ], 'print');
+    }
 }

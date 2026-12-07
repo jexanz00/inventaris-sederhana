@@ -52,6 +52,11 @@
                 </a>
             </div>
         <?php endif; ?>
+
+        <a href="<?= App::BASE_URL ?>/barang/labels"
+            class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-lg hover:bg-slate-700 transition">
+            Label QR
+        </a>
     </div>
 
     <!-- Tabel Data -->
