@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
+use App\Core\Env;
+use App\Core\ErrorHandler;
 use App\Core\Router;
 use App\Core\Session;
 use App\Modules\Auth\Controllers\AuthController;
@@ -15,6 +17,33 @@ use App\Modules\Laporan\Controllers\LaporanController;
 use App\Modules\Users\Controllers\UserController;
 use App\Modules\Profile\Controllers\ProfileController;
 use App\Modules\Users\Controllers\BackupController;
+use App\Modules\Users\Controllers\AuditLogController;
+use App\Modules\Supplier\Controllers\SupplierController;
+use App\Modules\Dashboard\Controllers\SearchController;
+
+Env::load(dirname(__DIR__) . '/.env');
+
+$isProduction = Env::get('APP_ENV', 'local') === 'production';
+
+ini_set('display_errors', $isProduction ? '0' : '1');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
+
+set_exception_handler(static function (\Throwable $e) use ($isProduction): void {
+    error_log(sprintf(
+        '[%s] %s in %s:%d',
+        date('Y-m-d H:i:s'),
+        $e->getMessage(),
+        $e->getFile(),
+        $e->getLine()
+    ));
+
+    if ($isProduction) {
+        ErrorHandler::abort(500);
+    }
+
+    throw $e;
+});
 
 Session::start();
 
@@ -82,5 +111,24 @@ $router->post('/barang/import', [BarangController::class, 'processImport']);
 
 // Route Backup Database SQL (Superadmin Only)
 $router->post('/users/backup-sql', [BackupController::class, 'downloadSql']);
+
+// Routes Cetak Label & QR Code Barang
+$router->get('/barang/labels', [BarangController::class, 'labels']);
+$router->get('/barang/labels/print', [BarangController::class, 'printLabels']);
+
+// Routes Audit Log Sistem (Superadmin Only)
+$router->get('/audit-logs', [AuditLogController::class, 'index']);
+$router->post('/audit-logs/prune', [AuditLogController::class, 'prune']);
+
+// Routes Master Supplier
+$router->get('/supplier', [SupplierController::class, 'index']);
+$router->get('/supplier/create', [SupplierController::class, 'create']);
+$router->post('/supplier/store', [SupplierController::class, 'store']);
+$router->get('/supplier/edit/{id}', [SupplierController::class, 'edit']);
+$router->post('/supplier/update/{id}', [SupplierController::class, 'update']);
+$router->post('/supplier/delete/{id}', [SupplierController::class, 'delete']);
+
+// Route Global Quick Search (JSON)
+$router->get('/search/quick', [SearchController::class, 'quick']);
 
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

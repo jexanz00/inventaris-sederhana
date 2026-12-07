@@ -36,5 +36,7 @@ final class BackupController extends Controller
         $model->streamSqlDump($stream);
         fclose($stream);
         exit;
+
+        ActivityLogger::record('SYSTEM', 'BACKUP', "Mengunduh full backup database SQL ({$filename}).");
     }
 }

@@ -144,21 +144,23 @@ final class TransaksiModel
             ]);
 
             // 2. Simpan riwayat mutasi ke tabel transaksi_stok
-            $stmtInsert = $this->db->prepare(
+           $stmtInsert = $this->db->prepare(
                 'INSERT INTO transaksi_stok 
-                 (kode_transaksi, barang_id, user_id, tipe, jumlah, stok_sebelum, stok_sesudah, keterangan, tanggal_transaksi)
-                 VALUES 
-                 (:kode_transaksi, :barang_id, :user_id, :tipe, :jumlah, :stok_sebelum, :stok_sesudah, :keterangan, :tanggal_transaksi)'
+                (kode_transaksi, barang_id, user_id, supplier_id, tipe, jumlah, stok_sebelum, stok_sesudah, keterangan, tanggal_transaksi)
+                VALUES 
+                (:kode_transaksi, :barang_id, :user_id, :supplier_id, :tipe, :jumlah, :stok_sebelum, :stok_sesudah, :keterangan, :tanggal_transaksi)'
             );
+
             $stmtInsert->execute([
                 'kode_transaksi' => $data['kode_transaksi'],
                 'barang_id' => $data['barang_id'],
                 'user_id' => $data['user_id'],
-                'tipe' => $tipe,
-                'jumlah' => $jumlah,
+                'supplier_id' => $data['supplier_id'] ?? null,
+                'tipe' => $data['tipe'],
+                'jumlah' => $data['jumlah'],
                 'stok_sebelum' => $stokSebelum,
                 'stok_sesudah' => $stokSesudah,
-                'keterangan' => $data['keterangan'],
+                'keterangan' => $data['keterangan'] ?? null,
                 'tanggal_transaksi' => $data['tanggal_transaksi'],
             ]);
 

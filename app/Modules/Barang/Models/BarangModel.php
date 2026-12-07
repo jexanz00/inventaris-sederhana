@@ -231,4 +231,30 @@ final class BarangModel
             throw $e;
         }
     }
+
+    public function getForLabels(?int $barangId = null, ?int $kategoriId = null): array
+    {
+        $sql = 'SELECT b.id, b.kode_barang, b.nama_barang, b.satuan, b.lokasi_rak, k.nama_kategori
+                FROM barang b
+                INNER JOIN kategori k ON b.kategori_id = k.id
+                WHERE 1=1';
+        $params = [];
+
+        if ($barangId !== null && $barangId > 0) {
+            $sql .= ' AND b.id = :barang_id';
+            $params['barang_id'] = $barangId;
+        }
+
+        if ($kategoriId !== null && $kategoriId > 0) {
+            $sql .= ' AND b.kategori_id = :kategori_id';
+            $params['kategori_id'] = $kategoriId;
+        }
+
+        $sql .= ' ORDER BY b.kode_barang ASC';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Auth\Controllers;
 
+use App\Core\ActivityLogger;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Session;
@@ -39,14 +40,20 @@ final class AuthController extends Controller
         $user = $userModel->findByUsernameOrEmail($identifier);
 
         if ($user === null || !password_verify($password, $user['password_hash'])) {
+            ActivityLogger::record('AUTH', 'LOGIN_FAILED', "Percobaan login gagal untuk identitas '{$identity}'.", null, $identity);
+
             Session::flash('error', 'Kredensial tidak valid.');
             $this->redirect('/login');
         }
 
         if ((int) $user['is_active'] !== 1) {
+            ActivityLogger::record('AUTH', 'LOGIN_FAILED', "Percobaan login gagal untuk identitas '{$identity}'.", null, $identity);
+
             Session::flash('error', 'Akun Anda dinonaktifkan. Hubungi Superadmin.');
             $this->redirect('/login');
         }
+
+        ActivityLogger::record('AUTH', 'LOGIN_SUCCESS', "Pengguna '{$user['username']}' berhasil masuk ke sistem.", (int) $user['id'], $user['username']);
 
         $userModel->updateLastLogin((int) $user['id']);
         Auth::login($user);
